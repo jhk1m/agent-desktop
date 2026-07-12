@@ -1,9 +1,9 @@
 use agent_desktop_core::{
     PermissionReport,
     action::WindowOp,
-    adapter::{PlatformAdapter, WindowFilter},
+    adapter::{NativeHandle, PlatformAdapter, TreeOptions, WindowFilter},
     error::AdapterError,
-    node::{AppInfo, WindowInfo},
+    node::{AccessibilityNode, AppInfo, SurfaceInfo, WindowInfo},
 };
 
 pub struct WindowsAdapter;
@@ -63,5 +63,25 @@ impl PlatformAdapter for WindowsAdapter {
 
     fn window_op(&self, win: &WindowInfo, op: WindowOp) -> Result<(), AdapterError> {
         crate::system::window_ops::execute(win, op)
+    }
+
+    fn get_tree(
+        &self,
+        win: &WindowInfo,
+        opts: &TreeOptions,
+    ) -> Result<AccessibilityNode, AdapterError> {
+        crate::tree::build_window_tree(win, opts)
+    }
+
+    fn get_subtree(
+        &self,
+        handle: &NativeHandle,
+        opts: &TreeOptions,
+    ) -> Result<AccessibilityNode, AdapterError> {
+        crate::tree::build_subtree_from_handle(handle, opts)
+    }
+
+    fn list_surfaces(&self, pid: i32) -> Result<Vec<SurfaceInfo>, AdapterError> {
+        Ok(crate::tree::list_surfaces_for_pid(pid))
     }
 }
