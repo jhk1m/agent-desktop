@@ -1,9 +1,10 @@
 use agent_desktop_core::{
     PermissionReport,
-    action::WindowOp,
+    action::{ElementState, WindowOp},
     adapter::{NativeHandle, PlatformAdapter, TreeOptions, WindowFilter},
     error::AdapterError,
-    node::{AccessibilityNode, AppInfo, SurfaceInfo, WindowInfo},
+    node::{AccessibilityNode, AppInfo, Rect, SurfaceInfo, WindowInfo},
+    refs::RefEntry,
 };
 
 pub struct WindowsAdapter;
@@ -79,6 +80,30 @@ impl PlatformAdapter for WindowsAdapter {
         opts: &TreeOptions,
     ) -> Result<AccessibilityNode, AdapterError> {
         crate::tree::build_subtree_from_handle(handle, opts)
+    }
+
+    fn resolve_element(&self, entry: &RefEntry) -> Result<NativeHandle, AdapterError> {
+        crate::tree::resolve_element_impl(entry)
+    }
+
+    fn release_handle(&self, handle: &NativeHandle) -> Result<(), AdapterError> {
+        #[cfg(target_os = "windows")]
+        crate::com::release_native_handle(handle);
+        #[cfg(not(target_os = "windows"))]
+        let _ = handle;
+        Ok(())
+    }
+
+    fn get_live_value(&self, handle: &NativeHandle) -> Result<Option<String>, AdapterError> {
+        crate::tree::live_value(handle)
+    }
+
+    fn get_live_state(&self, handle: &NativeHandle) -> Result<Option<ElementState>, AdapterError> {
+        crate::tree::live_state(handle)
+    }
+
+    fn get_element_bounds(&self, handle: &NativeHandle) -> Result<Option<Rect>, AdapterError> {
+        crate::tree::element_bounds(handle)
     }
 
     fn list_surfaces(&self, pid: i32) -> Result<Vec<SurfaceInfo>, AdapterError> {

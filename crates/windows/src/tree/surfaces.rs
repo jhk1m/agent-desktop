@@ -5,7 +5,10 @@ use agent_desktop_core::error::AdapterError;
 use agent_desktop_core::node::{AccessibilityNode, SurfaceInfo, WindowInfo};
 
 #[cfg(target_os = "windows")]
-pub(crate) use imp::{build_window_tree, is_menu_open, list_surfaces_for_pid};
+pub(crate) use imp::{
+    alert_root, build_window_tree, focused_root, is_menu_open, list_surfaces_for_pid, menu_root,
+    menubar_root, window_root,
+};
 
 #[cfg(not(target_os = "windows"))]
 pub(crate) fn build_window_tree(
@@ -74,7 +77,10 @@ mod imp {
         })
     }
 
-    fn window_root(automation: &UIAutomation, win: &WindowInfo) -> Result<UIElement, AdapterError> {
+    pub(crate) fn window_root(
+        automation: &UIAutomation,
+        win: &WindowInfo,
+    ) -> Result<UIElement, AdapterError> {
         if let Some(value) = hwnd_value_from_window_id(&win.id) {
             if let Ok(element) = element_from_hwnd_value(automation, value) {
                 return Ok(element);
@@ -97,7 +103,10 @@ mod imp {
         ))
     }
 
-    fn focused_root(automation: &UIAutomation, pid: i32) -> Result<UIElement, AdapterError> {
+    pub(crate) fn focused_root(
+        automation: &UIAutomation,
+        pid: i32,
+    ) -> Result<UIElement, AdapterError> {
         let element = automation
             .get_focused_element()
             .map_err(|err| hresult_to_adapter_error(&err))?;
@@ -109,13 +118,16 @@ mod imp {
         }
     }
 
-    fn menu_root(automation: &UIAutomation, pid: i32) -> Result<UIElement, AdapterError> {
+    pub(crate) fn menu_root(
+        automation: &UIAutomation,
+        pid: i32,
+    ) -> Result<UIElement, AdapterError> {
         let value = find_window_for_pid(pid, |handle| window_class(handle) == MENU_CLASS)
             .ok_or_else(|| AdapterError::element_not_found("No open context menu"))?;
         element_from_hwnd_value(automation, value)
     }
 
-    fn menubar_root(
+    pub(crate) fn menubar_root(
         automation: &UIAutomation,
         win: &WindowInfo,
     ) -> Result<UIElement, AdapterError> {
@@ -131,7 +143,10 @@ mod imp {
             .map_err(|_| AdapterError::element_not_found("No menu bar found"))
     }
 
-    fn alert_root(automation: &UIAutomation, pid: i32) -> Result<UIElement, AdapterError> {
+    pub(crate) fn alert_root(
+        automation: &UIAutomation,
+        pid: i32,
+    ) -> Result<UIElement, AdapterError> {
         let value = find_window_for_pid(pid, |handle| window_class(handle) == DIALOG_CLASS)
             .or_else(|| find_window_for_pid(pid, is_owned_popup))
             .ok_or_else(|| AdapterError::element_not_found("No open alert or dialog"))?;

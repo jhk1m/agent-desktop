@@ -16,7 +16,7 @@ pub(crate) fn hwnd_value_from_window_id(id: &str) -> Option<isize> {
 }
 
 #[cfg(target_os = "windows")]
-pub(crate) use imp::{list_windows_impl, top_level_windows_for_pid};
+pub(crate) use imp::{foreground_window_value, list_windows_impl, top_level_windows_for_pid};
 
 #[cfg(not(target_os = "windows"))]
 pub(crate) fn list_windows_impl(_filter: &WindowFilter) -> Result<Vec<WindowInfo>, AdapterError> {
@@ -113,6 +113,11 @@ mod imp {
 
     fn foreground_value() -> isize {
         unsafe { GetForegroundWindow().0 as isize }
+    }
+
+    pub(crate) fn foreground_window_value() -> isize {
+        crate::com::ensure_dpi_awareness();
+        foreground_value()
     }
 
     fn window_info_for(value: isize, foreground: isize) -> Option<WindowInfo> {
