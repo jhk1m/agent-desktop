@@ -24,7 +24,7 @@ mod imp {
         static DPI_READY: OnceCell<()> = const { OnceCell::new() };
     }
 
-    fn ensure_dpi_awareness() {
+    pub(crate) fn ensure_dpi_awareness() {
         DPI_READY.with(|cell| {
             cell.get_or_init(|| unsafe {
                 let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -75,6 +75,9 @@ mod imp {
     /// Borrows a `NativeHandle` as a `UIElement` without changing its reference
     /// count. The returned value is wrapped in `ManuallyDrop` so dropping it
     /// does not release the handle's reference; the handle remains the owner.
+    /// Use the element strictly through `Deref`: moving it out (for example via
+    /// `ManuallyDrop::into_inner` or an `.into()` conversion) releases a
+    /// reference the borrow does not own and corrupts the COM refcount.
     pub(crate) fn borrow_element(handle: &NativeHandle) -> Option<ManuallyDrop<UIElement>> {
         let raw = handle.as_raw();
         if raw.is_null() {
