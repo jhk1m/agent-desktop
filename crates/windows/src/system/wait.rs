@@ -56,5 +56,4 @@ mod imp {
     }
 }
 
-#[allow(unused_imports)]
-pub(crate) use imp::{menu_timeout_ms, wait_for_menu};
+pub(crate) use imp::wait_for_menu;

@@ -595,7 +595,7 @@ These items are tracked under P2-O16 below: registry migration via `build.rs` fi
 
 ## Phase 2 — Windows Adapter + Cross-Platform Feature Parity
 
-**Status: Planned** — this section is the public objective catalogue and implementation contract.
+**Status: In progress** — the Windows adapter implements the existing command surface (snapshot, actions, input, clipboard, screenshot via `PrintWindow(PW_RENDERFULLCONTENT)`); notifications and the cross-platform feature-parity extensions catalogued below remain planned.
 
 ### Core invariants (research-driven — from Phase 2 plan §Headless-First Invariant)
 

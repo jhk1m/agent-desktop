@@ -3,7 +3,9 @@ use agent_desktop_core::{
     action::{
         ActionRequest, ActionResult, DragParams, ElementState, KeyCombo, MouseEvent, WindowOp,
     },
-    adapter::{NativeHandle, PlatformAdapter, TreeOptions, WindowFilter},
+    adapter::{
+        ImageBuffer, NativeHandle, PlatformAdapter, ScreenshotTarget, TreeOptions, WindowFilter,
+    },
     error::AdapterError,
     node::{AccessibilityNode, AppInfo, Rect, SurfaceInfo, WindowInfo},
     refs::RefEntry,
@@ -154,5 +156,13 @@ impl PlatformAdapter for WindowsAdapter {
 
     fn wait_for_menu(&self, pid: i32, open: bool, timeout_ms: u64) -> Result<(), AdapterError> {
         crate::system::wait::wait_for_menu(pid, open, timeout_ms)
+    }
+
+    fn screenshot(&self, target: ScreenshotTarget) -> Result<ImageBuffer, AdapterError> {
+        match target {
+            ScreenshotTarget::Window(pid) => crate::system::screenshot::capture_app(pid),
+            ScreenshotTarget::Screen(idx) => crate::system::screenshot::capture_screen(idx),
+            ScreenshotTarget::FullScreen => crate::system::screenshot::capture_screen(0),
+        }
     }
 }

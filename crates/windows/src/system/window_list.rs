@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 #[cfg(not(target_os = "windows"))]
 use agent_desktop_core::{adapter::WindowFilter, error::AdapterError, node::WindowInfo};
 

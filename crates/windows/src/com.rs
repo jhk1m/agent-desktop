@@ -1,9 +1,7 @@
 #[cfg(target_os = "windows")]
-#[allow(unused_imports)]
 pub(crate) use imp::*;
 
 #[cfg(target_os = "windows")]
-#[allow(dead_code)]
 mod imp {
     use agent_desktop_core::{
         adapter::NativeHandle,
