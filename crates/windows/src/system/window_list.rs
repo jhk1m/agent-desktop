@@ -3,12 +3,14 @@ use agent_desktop_core::{adapter::WindowFilter, error::AdapterError, node::Windo
 
 /// Formats a window handle value into the cross-platform window id scheme
 /// (`"w-{hwnd}"`). The value is the raw `HWND` reinterpreted as `isize`.
+#[cfg(any(target_os = "windows", test))]
 pub(crate) fn window_id_from_hwnd_value(hwnd: isize) -> String {
     format!("w-{hwnd}")
 }
 
 /// Parses a `"w-{hwnd}"` window id back into its handle value. Returns `None`
 /// for ids that do not carry a valid integer handle.
+#[cfg(test)]
 pub(crate) fn hwnd_value_from_window_id(id: &str) -> Option<isize> {
     id.strip_prefix("w-")?.parse().ok()
 }
