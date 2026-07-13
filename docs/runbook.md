@@ -8,6 +8,31 @@ For the full contract (ref system, error codes, recovery hints), the canonical s
 agent-desktop skills get desktop --full
 ```
 
+## 0. Building and running
+
+Run any command straight from the source tree without installing:
+
+```bash
+cargo run --release -p agent-desktop -- status
+```
+
+Expect a JSON envelope with `platform`, `version`, and per-permission state. Everything after `--` is the agent-desktop command line, so any recipe below works this way, e.g. `cargo run --release -p agent-desktop -- list-windows`.
+
+Build once and call the binary directly (faster startup, no cargo wrapper):
+
+```bash
+cargo build --release
+./target/release/agent-desktop status
+```
+
+Install onto your PATH so `agent-desktop` works from any directory (idempotent; re-run to update):
+
+```bash
+cargo install --path . --locked
+```
+
+Verify with `agent-desktop version`. Then run `agent-desktop status` first on a new machine — it reports adapter health and, on macOS, which permissions still need granting.
+
 ## 1. The observe-act loop
 
 Every interaction follows the same shape: snapshot → pick a ref → act → re-observe.

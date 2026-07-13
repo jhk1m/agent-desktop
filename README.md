@@ -68,10 +68,21 @@ npx agent-desktop snapshot --app Finder -i
 git clone https://github.com/lahfir/agent-desktop
 cd agent-desktop
 cargo build --release
-cp target/release/agent-desktop /usr/local/bin/
 ```
 
-Requires Rust 1.78+ and macOS 13.0+.
+Run it directly from the source tree (everything after `--` is the agent-desktop command line):
+
+```bash
+cargo run --release -p agent-desktop -- status
+```
+
+Or install onto your PATH (idempotent; re-run to update):
+
+```bash
+cargo install --path . --locked
+```
+
+Requires Rust 1.78+. Supported platforms: macOS 13.0+ and Windows 10+ (Linux adapter planned). See [docs/runbook.md](docs/runbook.md) for common usage recipes.
 
 ### Permissions
 
