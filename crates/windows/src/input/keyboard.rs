@@ -30,6 +30,24 @@ mod imp {
         dispatch(&inputs)
     }
 
+    pub(crate) fn key_state(combo: &KeyCombo, down: bool) -> Result<(), AdapterError> {
+        let key_vk = key_name_to_vk(&combo.key)?;
+        let modifiers: Vec<u16> = combo.modifiers.iter().map(modifier_vk).collect();
+        let mut inputs = Vec::with_capacity(modifiers.len() + 1);
+        if down {
+            for vk in &modifiers {
+                inputs.push(vk_input(*vk, KEYBD_EVENT_FLAGS(0)));
+            }
+            inputs.push(vk_input(key_vk, KEYBD_EVENT_FLAGS(0)));
+        } else {
+            inputs.push(vk_input(key_vk, KEYEVENTF_KEYUP));
+            for vk in modifiers.iter().rev() {
+                inputs.push(vk_input(*vk, KEYEVENTF_KEYUP));
+            }
+        }
+        dispatch(&inputs)
+    }
+
     pub(crate) fn send_unicode_text(text: &str) -> Result<(), AdapterError> {
         let mut inputs = Vec::new();
         for unit in text.encode_utf16() {
@@ -79,11 +97,16 @@ mod imp {
 }
 
 #[cfg(target_os = "windows")]
-pub(crate) use imp::{press_combo, send_unicode_text};
+pub(crate) use imp::{key_state, press_combo, send_unicode_text};
 
 #[cfg(not(target_os = "windows"))]
 pub(crate) fn press_combo(_combo: &KeyCombo) -> Result<(), AdapterError> {
     Err(AdapterError::not_supported("press key"))
+}
+
+#[cfg(not(target_os = "windows"))]
+pub(crate) fn key_state(_combo: &KeyCombo, _down: bool) -> Result<(), AdapterError> {
+    Err(AdapterError::not_supported("key_event"))
 }
 
 #[cfg(not(target_os = "windows"))]

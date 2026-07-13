@@ -1,12 +1,14 @@
 use agent_desktop_core::{
-    action::{Action, ActionRequest, ActionResult, Direction, InteractionPolicy, MouseButton},
+    action::{
+        Action, ActionRequest, ActionResult, Direction, InteractionPolicy, MouseButton, Point,
+    },
     error::{AdapterError, ErrorCode},
 };
 use uiautomation::{UIAutomation, UIElement, UITreeWalker};
 
 use crate::actions::{fallback, patterns, post_state, type_text};
 use crate::com::hresult_to_adapter_error;
-use crate::tree::element::{control_type_id, read_name, read_value, supports_toggle};
+use crate::tree::element::{control_type_id, read_bounds, read_name, read_value, supports_toggle};
 use crate::tree::roles::{control_type_to_role, promote_toggle_button};
 
 const DESCENDANT_DEPTH: u8 = 6;
@@ -36,7 +38,7 @@ pub(crate) fn perform_action(
         Action::Check => check_uncheck(el, role_of(el), true, policy)?,
         Action::Uncheck => check_uncheck(el, role_of(el), false, policy)?,
         Action::Select(value) => select(automation, el, role_of(el), value)?,
-        Action::Scroll(direction, amount) => scroll(automation, el, direction, *amount)?,
+        Action::Scroll(direction, amount) => scroll(automation, el, direction, *amount, policy)?,
         Action::ScrollTo => patterns::try_scroll_into_view(el)?,
         Action::PressKey(combo) => press_key(el, combo, policy)?,
         Action::TypeText(text) => type_text::type_text(el, text, policy)?,
@@ -195,6 +197,7 @@ fn scroll(
     el: &UIElement,
     direction: &Direction,
     amount: u32,
+    policy: InteractionPolicy,
 ) -> Result<(), AdapterError> {
     if patterns::try_scroll(el, direction, amount).is_ok() {
         return Ok(());
@@ -204,12 +207,28 @@ fn scroll(
             return Ok(());
         }
     }
+    if policy.allow_focus_steal && policy.allow_cursor_move {
+        if let Some(bounds) = read_bounds(el) {
+            if bounds.width > 0.0 && bounds.height > 0.0 {
+                let center = Point {
+                    x: bounds.x + bounds.width / 2.0,
+                    y: bounds.y + bounds.height / 2.0,
+                };
+                return crate::input::mouse::send_wheel(&center, direction, amount);
+            }
+        }
+    }
+    if policy.allow_focus_steal && !policy.allow_cursor_move {
+        return Err(AdapterError::policy_denied(
+            "Cursor-moving scroll fallback is disabled by the current interaction policy",
+        ));
+    }
     Err(AdapterError::new(
         ErrorCode::ActionNotSupported,
         "No Scroll pattern on the element or a scrollable ancestor",
     )
     .with_suggestion(
-        "Use 'scroll-to' to bring an element into view; physical wheel scrolling arrives in a later milestone.",
+        "Use 'scroll-to' to bring an element into view, or allow physical interaction.",
     ))
 }
 

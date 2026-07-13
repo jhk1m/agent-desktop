@@ -1,6 +1,8 @@
 use agent_desktop_core::{
     PermissionReport,
-    action::{ActionRequest, ActionResult, ElementState, WindowOp},
+    action::{
+        ActionRequest, ActionResult, DragParams, ElementState, KeyCombo, MouseEvent, WindowOp,
+    },
     adapter::{NativeHandle, PlatformAdapter, TreeOptions, WindowFilter},
     error::AdapterError,
     node::{AccessibilityNode, AppInfo, Rect, SurfaceInfo, WindowInfo},
@@ -116,5 +118,41 @@ impl PlatformAdapter for WindowsAdapter {
 
     fn list_surfaces(&self, pid: i32) -> Result<Vec<SurfaceInfo>, AdapterError> {
         Ok(crate::tree::list_surfaces_for_pid(pid))
+    }
+
+    fn mouse_event(&self, event: MouseEvent) -> Result<(), AdapterError> {
+        crate::input::mouse::mouse_event(event)
+    }
+
+    fn key_event(&self, combo: &KeyCombo, down: bool) -> Result<(), AdapterError> {
+        crate::input::keyboard::key_state(combo, down)
+    }
+
+    fn drag(&self, params: DragParams) -> Result<(), AdapterError> {
+        crate::input::mouse::synthesize_drag(params)
+    }
+
+    fn get_clipboard(&self) -> Result<String, AdapterError> {
+        crate::input::clipboard::get()
+    }
+
+    fn set_clipboard(&self, text: &str) -> Result<(), AdapterError> {
+        crate::input::clipboard::set(text)
+    }
+
+    fn clear_clipboard(&self) -> Result<(), AdapterError> {
+        crate::input::clipboard::clear()
+    }
+
+    fn press_key_for_app(
+        &self,
+        app_name: &str,
+        combo: &KeyCombo,
+    ) -> Result<ActionResult, AdapterError> {
+        crate::system::key_dispatch::press_for_app_impl(app_name, combo)
+    }
+
+    fn wait_for_menu(&self, pid: i32, open: bool, timeout_ms: u64) -> Result<(), AdapterError> {
+        crate::system::wait::wait_for_menu(pid, open, timeout_ms)
     }
 }
