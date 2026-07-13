@@ -1,6 +1,6 @@
 use agent_desktop_core::{
     PermissionReport,
-    action::{ElementState, WindowOp},
+    action::{ActionRequest, ActionResult, ElementState, WindowOp},
     adapter::{NativeHandle, PlatformAdapter, TreeOptions, WindowFilter},
     error::AdapterError,
     node::{AccessibilityNode, AppInfo, Rect, SurfaceInfo, WindowInfo},
@@ -84,6 +84,14 @@ impl PlatformAdapter for WindowsAdapter {
 
     fn resolve_element(&self, entry: &RefEntry) -> Result<NativeHandle, AdapterError> {
         crate::tree::resolve_element_impl(entry)
+    }
+
+    fn execute_action(
+        &self,
+        handle: &NativeHandle,
+        request: ActionRequest,
+    ) -> Result<ActionResult, AdapterError> {
+        crate::actions::execute_action_impl(handle, &request)
     }
 
     fn release_handle(&self, handle: &NativeHandle) -> Result<(), AdapterError> {

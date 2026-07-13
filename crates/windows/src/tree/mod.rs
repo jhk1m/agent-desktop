@@ -1,6 +1,6 @@
 mod builder;
 mod capabilities;
-mod element;
+pub(crate) mod element;
 mod live;
 mod resolve;
 mod resolve_bounds;
