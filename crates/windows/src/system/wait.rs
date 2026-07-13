@@ -1,12 +1,12 @@
 #![allow(dead_code)]
 
 use agent_desktop_core::error::AdapterError;
-use std::time::{Duration, Instant};
 
 #[cfg(target_os = "windows")]
 mod imp {
     use super::*;
     use crate::tree::is_menu_open;
+    use std::time::{Duration, Instant};
 
     const DEFAULT_MENU_TIMEOUT_MS: u64 = 750;
     const MAX_MENU_TIMEOUT_MS: u64 = 10_000;
