@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.4](https://github.com/jhk1m/agent-desktop/compare/v0.2.3...v0.2.4) (2026-07-13)
+
+
+### Features
+
+* implement ref resolution and live element reads for windows ([394eb2d](https://github.com/jhk1m/agent-desktop/commit/394eb2ddeb05384d89aeb48285b8e5d87bcea7fe))
+* implement uia action dispatch with policy-gated physical fallback ([bab7336](https://github.com/jhk1m/agent-desktop/commit/bab7336b3de3244f046f86b5565faaf41a73616c))
+* implement uia tree building and surface discovery for windows ([6d5e5f3](https://github.com/jhk1m/agent-desktop/commit/6d5e5f3754e8ff0ac8945b67db03524866c0b5ce))
+* implement windows input synthesis, clipboard, and menu wait ([b2b69c5](https://github.com/jhk1m/agent-desktop/commit/b2b69c50619827514ae256c20ae67fa39fd0c735))
+* implement windows screenshot capture and phase 2 status update ([22732a4](https://github.com/jhk1m/agent-desktop/commit/22732a471e530c3dbb41ea3de41f96e62b43ecec))
+* implement windows system layer for window and app lifecycle ([106d0a0](https://github.com/jhk1m/agent-desktop/commit/106d0a0e3b4f280208ad60daf3631c3cf2974f3e))
+* scaffold windows adapter with uia session, role map, and windows ci gate ([0fffc76](https://github.com/jhk1m/agent-desktop/commit/0fffc762709da97bd8bde3ce29fec3743362b7ac))
+
+
+### Bug Fixes
+
+* gate HWND helpers by target and tests ([f802bb6](https://github.com/jhk1m/agent-desktop/commit/f802bb66180cb84fe090c53b382fbc080de4e124))
+* gate Windows-only menu export ([18c7800](https://github.com/jhk1m/agent-desktop/commit/18c7800a239b503a796acf21214771b45006fe6d))
+* gate Windows-only wait imports ([1d058dd](https://github.com/jhk1m/agent-desktop/commit/1d058dde6539f07011e630a804a3ad169ad75989))
+
 ## [0.2.3](https://github.com/lahfir/agent-desktop/compare/v0.2.2...v0.2.3) (2026-06-06)
 
 
