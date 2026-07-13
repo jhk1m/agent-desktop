@@ -73,6 +73,7 @@ docs/*
 !docs/architecture.excalidraw
 !docs/architecture.png
 !docs/phases.md
+!docs/runbook.md
 !docs/solutions/
 !docs/solutions/**
 todos/
